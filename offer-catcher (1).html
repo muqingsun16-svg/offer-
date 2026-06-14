@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Offer捕手 🎯 今天我当面试官</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #e0f0ff 0%, #c2e0ff 100%);
+            min-height: 100vh;
+            color: #152c3e;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        /* 可爱漂浮emoji */
+        .floating-emoji {
+            position: fixed;
+            font-size: 2.5rem;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.12;
+            user-select: none;
+            animation: float 7s ease-in-out infinite;
+        }
+        .floating-emoji:nth-child(2) { animation-delay: -2s; animation-duration: 9s; top: 70%; left: 8%; }
+        .floating-emoji:nth-child(3) { animation-delay: -4s; animation-duration: 11s; top: 30%; right: 5%; }
+        .floating-emoji:nth-child(4) { animation-delay: -6s; animation-duration: 8s; top: 55%; right: 12%; }
+        .floating-emoji:nth-child(5) { animation-delay: -3s; animation-duration: 10s; top: 15%; left: 15%; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-4deg); }
+            50% { transform: translateY(-18px) rotate(4deg); }
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem 4rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ========== 头部 ========== */
+        .hero {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(16px);
+            border-radius: 3rem;
+            padding: 2rem 1.5rem;
+            border: 2px dashed #3b82f6;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before { content: '🎯'; position: absolute; top: 12px; left: 25px; font-size: 1.5rem; opacity: 0.35; }
+        .hero::after { content: '✨'; position: absolute; top: 15px; right: 30px; font-size: 1.3rem; opacity: 0.35; }
+
+        .hero-badge {
+            background: #facc15;
+            display: inline-block;
+            padding: 0.35rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 12px rgba(250, 204, 21, 0.3);
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #075985, #1e3a8a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.01em;
+        }
+
+        .sub {
+            font-size: 1rem;
+            color: #2c5a7a;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        /* ========== 步骤指示器 ========== */
+        .step-tracker {
+            display: flex;
+            justify-content: space-between;
+            margin: 1.5rem 0 2rem;
+            background: rgba(255,255,240,0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 0.5rem 1rem;
+            border: 1px solid #ffb347;
+            gap: 0.5rem;
+        }
+        .step-item {
+            flex: 1;
+            text-align: center;
+            cursor: pointer;
+            padding: 0.3rem;
+            border-radius: 50px;
+            transition: all 0.3s;
+        }
+        .step-item:hover { background: rgba(255, 159, 28, 0.08); }
+
+        .step-number {
+            width: 44px;
+            height: 44px;
+            background: #fff6e0;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.3rem;
+            border: 2px solid #ffb347;
+            color: #c2410c;
+            transition: all 0.3s;
+        }
+        .step-item.active .step-number {
+            background: #ff9f1c;
+            border-color: white;
+            color: white;
+            box-shadow: 0 0 0 3px #ffe0b5;
+            transform: scale(1.08);
+        }
+        .step-item.completed .step-number {
+            background: #10b981;
+            border-color: #10b981;
+            color: white;
+            box-shadow: 0 0 0 3px #a7f3d0;
+        }
+        .step-label {
+            margin-top: 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #c2410c;
+        }
+
+        /* ========== 卡片 ========== */
+        .mission-card {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            border: 1px solid rgba(59,130,246,0.3);
+            padding: 2rem;
+            margin: 1rem 0 2rem;
+            box-shadow: 0 12px 25px -12px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .mission-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 30px;
+            right: 30px;
+            height: 3px;
+            background: linear-gradient(90deg, #f97316, #ff9f1c, #3b82f6);
+            border-radius: 0 0 10px 10px;
+        }
+
+        .mission-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px dotted #ffb347;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .mission-icon { font-size: 2rem; }
+        .mission-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #152c3e;
+        }
+        .mission-desc {
+            background: #fef9e6;
+            padding: 1rem 1.2rem;
+            border-radius: 1.2rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            border-left: 8px solid #f97316;
+            color: #152c3e;
+        }
+
+        /* ========== 表单 ========== */
+        .glass-input, .glass-textarea {
+            width: 100%;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 1rem;
+            padding: 0.8rem 1rem;
+            font-size: 0.9rem;
+            color: #152c3e;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .glass-input:focus, .glass-textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px #bfdbfe;
+        }
+        label {
+            font-weight: 700;
+            margin: 1.2rem 0 0.3rem 0;
+            display: block;
+            color: #152c3e;
+        }
+        .help-bubble {
+            background: #fff3db;
+            border-radius: 1rem;
+            padding: 0.8rem 1rem;
+            margin: 1rem 0;
+            font-size: 0.85rem;
+            color: #152c3e;
+        }
+
+        /* ========== 按钮 ========== */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background: linear-gradient(95deg, #f97316, #ea580c);
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 2rem;
+            font-weight: 800;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.35);
+            transition: all 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(249, 115, 22, 0.5);
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #152c3e;
+            transition: all 0.2s;
+        }
+        .btn-secondary:hover { background: #cbd5e1; }
+
+        .btn-add {
+            background: linear-gradient(95deg, #10b981, #059669);
+            border: none;
+            padding: 0.7rem 1.8rem;
+            border-radius: 2rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
+            transition: all 0.2s;
+        }
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.5);
+        }
+
+        .template-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin: 1rem 0;
+        }
+        .template-item {
+            background: #fef9f0;
+            border-radius: 1rem;
+            padding: 0.8rem 1rem;
+            border: 1px solid #fed7aa;
+        }
+
+        /* ========== AI助手悬浮栏 ========== */
+        .ai-assistant-float {
+            background: rgba(255,255,200,0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            border: 2px solid #facc15;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            gap: 1rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        .ai-assistant-float::before { content: '🐱'; position: absolute; top: -4px; right: 15px; font-size: 2rem; opacity: 0.15; }
+        .ai-assistant-float.show { display: flex; }
+        .ai-text {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-cute-copy {
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-cute-copy:hover {
+            background: #1e40af;
+            transform: translateY(-1px);
+        }
+        .btn-cute-chat {
+            background: #d97706;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-cute-chat:hover {
+            background: #b45309;
+            transform: translateY(-1px);
+        }
+
+        /* ========== Coze模态框 ========== */
+        .coze-modal {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        .coze-modal-content {
+            width: 85%;
+            max-width: 800px;
+            height: 75vh;
+            background: white;
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .coze-iframe { width: 100%; height: calc(100% - 50px); border: none; }
+        .coze-header {
+            background: linear-gradient(135deg, #ffedd5, #fed7aa);
+            padding: 0.8rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            color: #152c3e;
+        }
+        .close-coze {
+            background: rgba(255,255,255,0.5);
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #152c3e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ========== 子步骤 ========== */
+        .sub-step-tracker {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1rem 0 1.5rem;
+        }
+        .sub-step {
+            flex: 1;
+            text-align: center;
+            padding: 0.5rem;
+            border-radius: 1rem;
+            background: #f1f5f9;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .sub-step.active {
+            background: #dbeafe;
+            color: #1e40af;
+            box-shadow: 0 0 0 2px #3b82f6;
+        }
+        .sub-step.completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        /* ========== STAR卡片 ========== */
+        .star-card {
+            background: #fef9f0;
+            border: 1px solid #fed7aa;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .star-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+        .star-card-title {
+            font-weight: 700;
+            color: #c2410c;
+            font-size: 0.95rem;
+        }
+        .star-delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .star-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem;
+        }
+        @media (max-width: 600px) { .star-grid { grid-template-columns: 1fr; } }
+
+        .sub-step-panel { display: none; }
+        .sub-step-panel.active { display: block; }
+
+        /* ========== 引导问题 ========== */
+        .guide-question {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 0.8rem 1rem;
+            border-radius: 0 1rem 1rem 0;
+            margin: 0.8rem 0;
+            font-size: 0.9rem;
+        }
+        .guide-question .q-label {
+            font-weight: 700;
+            color: #1e40af;
+        }
+
+        /* ========== 评估卡片 ========== */
+        .eval-card {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin: 0.5rem 0;
+        }
+        .eval-card.warning {
+            background: #fefce8;
+            border-color: #fde047;
+        }
+
+        .insight-area {
+            background: #ecfdf5;
+            border-left: 6px solid #10b981;
+            padding: 1rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+        }
+
+        /* 第一步phase区域 */
+        .phase-box {
+            background: #f0f9ff;
+            border: 1px solid #7dd3fc;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            color: #2c5a7a;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 1rem; }
+            .mission-title { font-size: 1.3rem; }
+            h1 { font-size: 1.8rem; }
+            .btn-group { justify-content: stretch; }
+            .btn-group button { flex: 1; }
+            .ai-assistant-float { flex-direction: column; text-align: center; }
+            .ai-text { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<!-- 可爱漂浮装饰 -->
+<div class="floating-emoji" style="top: 8%; left: 4%;">🤔</div>
+<div class="floating-emoji" style="top: 70%; left: 8%;">🎯</div>
+<div class="floating-emoji" style="top: 30%; right: 5%;">🧠</div>
+<div class="floating-emoji" style="top: 55%; right: 12%;">✨</div>
+<div class="floating-emoji" style="top: 15%; left: 15%;">💫</div>
+
+<div class="container">
+    <!-- ========== 头部 ========== -->
+    <div class="hero">
+        <div class="hero-badge">🎯 角色互换 · 用面试官思维读懂JD</div>
+        <h1>Offer捕手 · 今天我当面试官</h1>
+        <div class="sub">🎯 先懂业务逻辑，再谈能力匹配 🧠 三步构建你的求职认知地图</div>
+        <div class="sub" style="font-size:0.82rem; margin-top:0.8rem;">✨ 不是AI替你写，而是引导你自己想清楚 ✨</div>
+    </div>
+
+    <!-- ========== 步骤指示器 ========== -->
+    <div class="step-tracker">
+        <div class="step-item" data-step="1" id="step1Ind"><div class="step-number">1</div><div class="step-label">🔍 读懂JD</div></div>
+        <div class="step-item" data-step="2" id="step2Ind"><div class="step-number">2</div><div class="step-label">⭐ STAR也很靓</div></div>
+        <div class="step-item" data-step="3" id="step3Ind"><div class="step-number">3</div><div class="step-label">🎤 模拟对线</div></div>
+    </div>
+
+    <!-- ========== 第一步 ========== -->
+    <div id="step1Panel" class="mission-card">
+        <div class="mission-header">
+            <div class="mission-icon">🕵️‍♀️</div>
+            <div class="mission-title">第一步：读懂JD背后的业务</div>
+        </div>
+        <div class="mission-desc">
+            📋 粘贴一份JD，我们先帮你做<strong>初步拆解</strong>。但你别急着看答案——先自己想想，再看我们的提示，这样你才真正内化。<br>
+            💡 <strong>核心思路</strong>：JD的每句话背后都是一个业务问题，找到它你就超越了80%的候选人。
+        </div>
+
+        <label>📄 JD原文（复制粘贴到这里）</label>
+        <textarea id="jdInput" class="glass-textarea" rows="4" placeholder="例：负责用户增长，通过数据分析和活动策划提升DAU，优化用户漏斗转化..."></textarea>
+
+        <div id="phase1Think" style="margin-top: 1.5rem;">
+            <div class="help-bubble">
+                🤔 <strong>先别急着看答案！</strong> 看着上面的JD，用你自己的话回答下面三个问题：<br>
+                <span style="color:#666; font-size:0.85rem;">（不用写很完美，几个关键词就行——这是你自己思考的过程，比AI直接给你答案有价值100倍）</span>
+            </div>
+            <div class="template-grid">
+                <div class="template-item">
+                    <strong>① 这个岗位要解决什么业务问题？</strong>
+                    <input type="text" id="userThinkPain" class="glass-input" placeholder="例：用户增长乏力，DAU一直上不去" style="margin-top: 6px;">
+                </div>
+                <div class="template-item">
+                    <strong>② JD里哪些要求"没说透"但很重要？</strong>
+                    <input type="text" id="userThinkHidden" class="glass-input" placeholder="例：要会推动其他部门配合，不只是分析数据" style="margin-top: 6px;">
+                </div>
+                <div class="template-item">
+                    <strong>③ 如果你有这个岗位，你会先做什么？</strong>
+                    <input type="text" id="userThinkAction" class="glass-input" placeholder="例：先盘点现有用户分层，找到流失最大的环节" style="margin-top: 6px;">
+                </div>
+            </div>
+            <button id="showDeepBreakdownBtn" class="btn-primary" style="margin-top: 1rem;">
+                🌟 看看我的初步拆解 + 继续深化
+            </button>
+        </div>
+
+        <div id="phase2Breakdown" style="display: none; margin-top: 1.5rem;">
+            <div class="phase-box">
+                <strong>📝 你的初步思考记录：</strong>
+                <div id="userThinkSummary" style="margin-top: 0.5rem; font-size: 0.9rem;"></div>
+            </div>
+
+            <div class="help-bubble">
+                💡 <strong>好，现在来深化！</strong> 参考你上面的思考，用下面的模板做更精细的拆解。
+            </div>
+
+            <button id="showTemplateBtn" class="btn-secondary" style="margin-bottom: 1rem;">
+                🪄 打开深化拆解模板
+            </button>
+
+            <div id="breakdownTemplate" style="display: none;">
+                <div class="template-grid">
+                    <div class="template-item">
+                        <strong>1️⃣ 业务痛点定位（这个岗位为什么存在？）</strong>
+                        <div style="font-size:0.8rem; color:#666; margin:4px 0;">💡 提示：如果公司不招这个人，哪个业务环节会卡住？</div>
+                        <input type="text" id="painPoint" class="glass-input" placeholder="例：新用户次留低于行业均值" style="margin-top: 5px;">
+                    </div>
+                    <div class="template-item">
+                        <strong>2️⃣ 隐性需求（JD写了但藏着的）</strong>
+                        <div style="font-size:0.8rem; color:#666; margin:4px 0;">💡 提示：看动词——"推动""协调""主导"都暗示跨部门能力</div>
+                        <input type="text" id="hiddenNeed" class="glass-input" placeholder="例：需要会写SQL + 能说服产品经理做实验">
+                    </div>
+                    <div class="template-item">
+                        <strong>3️⃣ 我的匹配证据（哪怕沾边也算）</strong>
+                        <div style="font-size:0.8rem; color:#666; margin:4px 0;">💡 提示：课程作业、社团经历、自学项目都可以写</div>
+                        <input type="text" id="myEvidence" class="glass-input" placeholder="例：我做过一次用户调研报告">
+                    </div>
+                    <div class="template-item">
+                        <strong>4️⃣ 如果我是面试官，我会追问什么？</strong>
+                        <div style="font-size:0.8rem; color:#666; margin:4px 0;">💡 提示：站在面试官角度，你最想确认候选人哪一点？</div>
+                        <input type="text" id="interviewerAsk" class="glass-input" placeholder="例：你会怎么设计A/B测试验证假设？">
+                    </div>
+                </div>
+                <button id="applyTemplateBtn" class="btn-primary" style="margin-top: 0.5rem;">
+                    ✅ 生成我的深化拆解
+                </button>
+            </div>
+        </div>
+
+        <label style="margin-top: 1.5rem;">🧠 你的完整JD拆解（可编辑）</label>
+        <textarea id="jdBreakdown" class="glass-textarea" rows="5" placeholder="先完成上面的思考和模板，这里会自动生成你的拆解报告。你也可以直接在这里写～"></textarea>
+
+        <div class="btn-group">
+            <button id="saveStep1Btn" class="btn-primary">💾 保存 & 过关</button>
+        </div>
+        <div id="step1Insight" class="insight-area" style="display: none;"></div>
+    </div>
+
+    <!-- ========== 第二步 ========== -->
+    <div id="step2Panel" class="mission-card" style="display: none;">
+        <div class="mission-header">
+            <div class="mission-icon">⭐</div>
+            <div class="mission-title">第二步：我的STAR也很靓</div>
+        </div>
+        <div class="mission-desc">
+            🎯 面试官只信「情境+行动+数字」。把你经历过的事情用STAR格式讲出来。<br>
+            📌 <strong>不用写得很完美</strong>，每个格子几个关键词就行。你可以添加多段经历！
+        </div>
+
+        <div id="starContainer"></div>
+
+        <button id="addStarBtn" class="btn-add" style="margin: 1rem 0;">
+            ⭐ 再来一颗经历
+        </button>
+
+        <label>✨ 你的能力故事汇总（自动生成，可修改）</label>
+        <textarea id="skillInventory" class="glass-textarea" rows="5" placeholder="每完成一颗STAR，这里会自动汇总你的经历..."></textarea>
+
+        <div class="btn-group">
+            <button id="saveStep2Btn" class="btn-primary">🏁 确认能力图谱</button>
+            <button id="backToStep1" class="btn-secondary">← 返回上一步</button>
+        </div>
+        <div id="step2Insight" class="insight-area" style="display: none;"></div>
+    </div>
+
+    <!-- ========== 第三步 ========== -->
+    <div id="step3Panel" class="mission-card" style="display: none;">
+        <div class="mission-header">
+            <div class="mission-icon">🎤</div>
+            <div class="mission-title">第三步：模拟对线 · 业务题闯关</div>
+        </div>
+        <div class="mission-desc">
+            💬 根据你第一步的JD拆解和第二步的STAR经历，为你定制了一套业务题。<br>
+            📋 <strong>分成四步走</strong>：先理解题目 → 拆解思路 → 写出回答 → 获得诊断。
+        </div>
+
+        <div class="sub-step-tracker">
+            <div class="sub-step active" data-substep="1" id="subStep1">① 📖 读题</div>
+            <div class="sub-step" data-substep="2" id="subStep2">② 🔨 拆解</div>
+            <div class="sub-step" data-substep="3" id="subStep3">③ ✍️ 回答</div>
+            <div class="sub-step" data-substep="4" id="subStep4">④ 📊 诊断</div>
+        </div>
+
+        <!-- 子步骤1 -->
+        <div id="subStep1Panel" class="sub-step-panel active">
+            <div class="guide-question">
+                <span class="q-label">📖 第一步：先读懂这道题在问什么</span>
+                <div style="margin-top: 0.5rem;">每道业务题背后都在考察特定的能力。先别急着想答案，看清楚这道题想测你什么。</div>
+            </div>
+            <label>🎯 你的定制业务场景题</label>
+            <div id="dynamicQuestion" class="glass-input" style="background:#ffffe0; margin-bottom: 1rem; min-height: 80px;">
+                ✨ 请先完成第一步（JD拆解）和第二步（STAR经历），题目将结合你的输入生成
+            </div>
+            <div class="help-bubble">
+                🤔 <strong>思考引导：</strong> 这道题在考察什么能力？和你第一步拆解的JD痛点有什么关系？<br>
+                在下面的框里写下你对题目的理解（哪怕只是几个关键词）：
+            </div>
+            <textarea id="questionUnderstanding" class="glass-textarea" rows="3" placeholder="例：这道题在考察我的数据分析思维，要我能从数据中找到增长瓶颈..."></textarea>
+            <div class="btn-group">
+                <button id="goSubStep2Btn" class="btn-primary">下一步：拆解思路 →</button>
+                <button id="backToStep2FromSub1" class="btn-secondary">← 返回第二步</button>
+            </div>
+        </div>
+
+        <!-- 子步骤2 -->
+        <div id="subStep2Panel" class="sub-step-panel">
+            <div class="guide-question">
+                <span class="q-label">🔨 第二步：把大问题拆成小问题</span>
+                <div style="margin-top: 0.5rem;">业务高手都会「拆解」。把复杂问题拆成几个小步骤。</div>
+            </div>
+            <div class="phase-box">
+                <strong>📝 你对题目的理解：</strong>
+                <div id="showUnderstanding" style="margin-top: 0.3rem;"></div>
+            </div>
+            <div class="help-bubble">
+                💡 <strong>结构化思考模板：</strong> 试着按下面的结构拆解（关键词就行）
+            </div>
+            <label>① 第一步我会先做什么？（定位问题）</label>
+            <input type="text" id="thinkingStep1" class="glass-input" placeholder="例：先看数据，锁定哪个环节流失最严重">
+            <label>② 第二步我会怎么做？（分析原因）</label>
+            <input type="text" id="thinkingStep2" class="glass-input" placeholder="例：对比不同用户群体的行为差异">
+            <label>③ 第三步我会怎么验证？（落地执行）</label>
+            <input type="text" id="thinkingStep3" class="glass-input" placeholder="例：设计一个实验，看优化后转化率有没有提升">
+            <div class="btn-group">
+                <button id="goSubStep3Btn" class="btn-primary">下一步：写出回答 →</button>
+                <button id="backSubStep1Btn" class="btn-secondary">← 上一步</button>
+            </div>
+        </div>
+
+        <!-- 子步骤3 -->
+        <div id="subStep3Panel" class="sub-step-panel">
+            <div class="guide-question">
+                <span class="q-label">✍️ 第三步：把你的思路组织成完整回答</span>
+                <div style="margin-top: 0.5rem;">现在你已经有结构了，把它们连成一段话。</div>
+            </div>
+            <div class="phase-box">
+                <strong>📝 你的拆解思路：</strong>
+                <div id="showThinkingSteps" style="margin-top: 0.3rem; font-size: 0.9rem;"></div>
+            </div>
+            <label>✍️ 你的完整回答（2-5句话）</label>
+            <textarea id="businessAnswer" class="glass-textarea" rows="5" placeholder="把你的三步思路连成一段完整的回答..."></textarea>
+            <div class="btn-group">
+                <button id="submitMatchBtn" class="btn-primary">📊 获取认知诊断报告</button>
+                <button id="backSubStep2Btn" class="btn-secondary">← 上一步</button>
+            </div>
+        </div>
+
+        <!-- 子步骤4 -->
+        <div id="subStep4Panel" class="sub-step-panel">
+            <div id="matchReport" style="display: none;"></div>
+            <div class="btn-group" style="margin-top: 1.5rem;">
+                <button id="restartSubStepBtn" class="btn-secondary">🔄 重新答题</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== AI面试官搭子 ========== -->
+    <div id="cozeFloat" class="ai-assistant-float">
+        <div class="ai-text">
+            <span style="font-size: 2.5rem;">🐱</span>
+            <span>
+                <strong>Offer捕手 · AI面试官搭子</strong><br>
+                <span style="font-size: 0.85rem;">带着你的JD拆解+能力故事，去智能体获取深度优化建议 ✨</span>
+            </span>
+        </div>
+        <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+            <button id="copyAllAnswersBtn" class="btn-cute-copy">📋 工具包已准备</button>
+            <button id="openCozeBtn" class="btn-cute-chat">🤖 去智能体开聊</button>
+        </div>
+    </div>
+
+    <footer>✨ 每一次思考都是成长 · 愿你自信从容 ✨</footer>
+</div>
+
+<!-- ========== Coze模态框 ========== -->
+<div id="cozeModal" class="coze-modal">
+    <div class="coze-modal-content">
+        <div class="coze-header">
+            <span>🤖 智能面试官 · 已就位</span>
+            <button class="close-coze" id="closeCozeModalBtn">&times;</button>
+        </div>
+        <iframe id="cozeIframe" class="coze-iframe" src="about:blank" title="Coze智能体"></iframe>
+    </div>
+</div>
+
+<script>
+    // ========== 状态 ==========
+    let stepStatus = {1: false, 2: false, 3: false};
+    let step1Data = { jd: "", breakdown: "", initialThoughts: { pain: "", hidden: "", action: "" } };
+    let step2Data = { inventory: "", stars: [] };
+    let step3Data = { understanding: "", thinking: "", answer: "" };
+    let generatedQuestion = "";
+    let starCounter = 0;
+
+    const $ = id => document.getElementById(id);
+
+    // ========== UI更新 ==========
+    function updateStepsUI() {
+        $('step1Ind').classList.toggle('completed', stepStatus[1]);
+        $('step2Ind').classList.toggle('completed', stepStatus[2]);
+        $('step3Ind').classList.toggle('completed', stepStatus[3]);
+        $('cozeFloat').classList.toggle('show', stepStatus[1]);
+    }
+
+    function showStep(step) {
+        $('step1Panel').style.display = 'none';
+        $('step2Panel').style.display = 'none';
+        $('step3Panel').style.display = 'none';
+        if(step===1) $('step1Panel').style.display = 'block';
+        if(step===2) { $('step2Panel').style.display = 'block'; refreshStarInventory(); }
+        if(step===3) { $('step3Panel').style.display = 'block'; generateDynamicQuestion(); showSubStep(1); }
+        [$('step1Ind'), $('step2Ind'), $('step3Ind')].forEach((el, i) => {
+            el.classList.toggle('active', i+1 === step);
+        });
+    }
+
+    function showSubStep(subStep) {
+        document.querySelectorAll('.sub-step-panel').forEach(el => el.classList.remove('active'));
+        $(`subStep${subStep}Panel`).classList.add('active');
+        document.querySelectorAll('.sub-step').forEach((el, i) => {
+            el.classList.remove('active', 'completed');
+            const n = i + 1;
+            if(n === subStep) el.classList.add('active');
+            else if(n < subStep) el.classList.add('completed');
+        });
+    }
+
+    // ========== 第一步 ==========
+    $('showDeepBreakdownBtn').addEventListener('click', () => {
+        const pain = $('userThinkPain').value.trim();
+        const hidden = $('userThinkHidden').value.trim();
+        const action = $('userThinkAction').value.trim();
+
+        if(!pain && !hidden && !action) {
+            if(!confirm('你还没填写自己的思考哦～ 确定直接看答案吗？自己先想一遍效果会更好！')) return;
+        }
+
+        const summary = [];
+        if(pain) summary.push(`<strong>业务问题：</strong>${pain}`);
+        if(hidden) summary.push(`<strong>隐性需求：</strong>${hidden}`);
+        if(action) summary.push(`<strong>我的做法：</strong>${action}`);
+
+        $('userThinkSummary').innerHTML = summary.length > 0
+            ? summary.join('<br>')
+            : '<span style="color:#999;">（未填写，可直接使用深化模板）</span>';
+
+        $('phase1Think').style.display = 'none';
+        $('phase2Breakdown').style.display = 'block';
+        $('breakdownTemplate').style.display = 'block';
+    });
+
+    $('showTemplateBtn').addEventListener('click', () => {
+        const t = $('breakdownTemplate');
+        t.style.display = t.style.display === 'none' ? 'block' : 'none';
+    });
+
+    $('applyTemplateBtn').addEventListener('click', () => {
+        const pain = $('painPoint').value;
+        const hidden = $('hiddenNeed').value;
+        const evidence = $('myEvidence').value;
+        const ask = $('interviewerAsk').value;
+
+        let result = `🔍 业务痛点：${pain || '待补充'}\n🧩 隐性需求：${hidden || '待补充'}\n💪 我的匹配证据：${evidence || '待补充'}`;
+        if(ask) result += `\n❓ 如果我是面试官我会追问：${ask}`;
+
+        $('jdBreakdown').value = result;
+        $('jdBreakdown').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    $('saveStep1Btn').addEventListener('click', () => {
+        const jd = $('jdInput').value.trim();
+        const breakdown = $('jdBreakdown').value.trim();
+        if(!jd) { alert('至少填个JD吧～不然咋拆解🤔'); return; }
+        step1Data.jd = jd;
+        step1Data.breakdown = breakdown || "（用户未填写逆向拆解，但将继续）";
+        step1Data.initialThoughts = {
+            pain: $('userThinkPain').value.trim(),
+            hidden: $('userThinkHidden').value.trim(),
+            action: $('userThinkAction').value.trim()
+        };
+
+        stepStatus[1] = true;
+        $('step1Insight').style.display = 'block';
+
+        let thoughtsHTML = '';
+        const t = step1Data.initialThoughts;
+        if(t.pain || t.hidden || t.action) {
+            thoughtsHTML = `<br><br><strong>📝 你最初的思考记录（这是你最宝贵的自我洞察）：</strong><br>`;
+            if(t.pain) thoughtsHTML += `• 业务问题：${t.pain}<br>`;
+            if(t.hidden) thoughtsHTML += `• 隐性需求：${t.hidden}<br>`;
+            if(t.action) thoughtsHTML += `• 我的做法：${t.action}<br>`;
+        }
+
+        $('step1Insight').innerHTML = `✅ 第一步搞定！你已经学会用业务视角读懂JD。${thoughtsHTML}<br><br><em style="color:#666;">💡 提示：你的初步思考记录会一直保留在这里，随时可以回顾</em>`;
+        updateStepsUI();
+        if(confirm('🔓 通关！去第二步"我的STAR也很靓"吧')) showStep(2);
+    });
+
+    // ========== 第二步：多STAR ==========
+    function createStarCard(index, data = null) {
+        const card = document.createElement('div');
+        card.className = 'star-card';
+        card.dataset.index = index;
+        card.innerHTML = `
+            <div class="star-card-header">
+                <span class="star-card-title">⭐ 经历 #${index + 1}</span>
+                ${index > 0 ? `<button class="star-delete-btn" onclick="deleteStar(${index})">🗑️ 删除</button>` : ''}
+            </div>
+            <div class="star-grid">
+                <div><strong>S-情境</strong> <input class="glass-input star-s" placeholder="当时发生了什么？" value="${data ? data.s : ''}"></div>
+                <div><strong>T-任务</strong> <input class="glass-input star-t" placeholder="你要达成什么？" value="${data ? data.t : ''}"></div>
+                <div><strong>A-行动</strong> <input class="glass-input star-a" placeholder="你具体做了什么？" value="${data ? data.a : ''}"></div>
+                <div><strong>R-结果</strong> <input class="glass-input star-r" placeholder="用数字！提升了X%？" value="${data ? data.r : ''}"></div>
+            </div>
+        `;
+        return card;
+    }
+
+    function addStarCard(data = null) {
+        const card = createStarCard(starCounter++, data);
+        $('starContainer').appendChild(card);
+        card.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', refreshStarInventory);
+        });
+        refreshStarInventory();
+    }
+
+    window.deleteStar = function(index) {
+        const card = document.querySelector(`.star-card[data-index="${index}"]`);
+        if(card) { card.remove(); refreshStarInventory(); }
+    };
+
+    function refreshStarInventory() {
+        const cards = document.querySelectorAll('.star-card');
+        const stories = [];
+        cards.forEach(card => {
+            const s = card.querySelector('.star-s').value.trim();
+            const t = card.querySelector('.star-t').value.trim();
+            const a = card.querySelector('.star-a').value.trim();
+            const r = card.querySelector('.star-r').value.trim();
+            if(s || t || a || r) {
+                stories.push(`【经历】S:${s || '...'} | T:${t || '...'} | A:${a || '...'} | R:${r || '...'}`);
+            }
+        });
+        $('skillInventory').value = stories.join('\n\n');
+    }
+
+    $('addStarBtn').addEventListener('click', () => addStarCard());
+
+    $('saveStep2Btn').addEventListener('click', () => {
+        const story = $('skillInventory').value.trim();
+        if(!story) { alert('填一下STAR吧，哪怕一颗也行～🙃'); return; }
+        step2Data.inventory = story;
+        stepStatus[2] = true;
+        $('step2Insight').style.display = 'block';
+        $('step2Insight').innerHTML = '🧠 能力库存已捕获！你的经历比想象中值钱。第三步将基于你的JD+故事出题。';
+        updateStepsUI();
+        if(confirm('🎉 进军第三步：模拟业务对线')) showStep(3);
+    });
+
+    // ========== 第三步 ==========
+    function generateDynamicQuestion() {
+        const jd = step1Data.jd || "";
+        const story = step2Data.inventory || "";
+        let baseQ = "";
+        if(jd.includes("数据") || jd.includes("分析")) {
+            baseQ = "📊 数据业务题：假设你入职后发现某核心指标连续下滑，请结合你之前的经历（"+ (story.slice(0,60))+"...），说出你会从哪三个维度拆解原因？";
+        } else if(jd.includes("产品")) {
+            baseQ = "🚀 产品题：你负责的功能上线后使用率低于预期，借鉴你故事中的方法，如何快速验证是体验问题还是推广问题？";
+        } else if(jd.includes("运营")) {
+            baseQ = "📈 运营题：活动ROI暴跌，你过去有过类似经验吗？请给出排查清单（至少两点）。";
+        } else {
+            baseQ = "🧩 通用业务题：根据你第一步拆解的JD痛点，和你的能力故事，请用「如果...那么...」结构说明你将如何解决这个痛点。";
+        }
+        generatedQuestion = baseQ;
+        $('dynamicQuestion').innerHTML = generatedQuestion;
+    }
+
+    $('goSubStep2Btn').addEventListener('click', () => {
+        const understanding = $('questionUnderstanding').value.trim();
+        if(!understanding) { alert('写一下你对题目的理解嘛～ 哪怕几个关键词'); return; }
+        step3Data.understanding = understanding;
+        $('showUnderstanding').textContent = understanding;
+        showSubStep(2);
+    });
+
+    $('goSubStep3Btn').addEventListener('click', () => {
+        const s1 = $('thinkingStep1').value.trim();
+        const s2 = $('thinkingStep2').value.trim();
+        const s3 = $('thinkingStep3').value.trim();
+        if(!s1 && !s2 && !s3) { alert('填一下你的拆解思路吧，哪怕一步也行'); return; }
+        step3Data.thinking = { s1, s2, s3 };
+        $('showThinkingSteps').innerHTML = `
+            <strong>第一步（定位）：</strong>${s1 || '未填'}<br>
+            <strong>第二步（分析）：</strong>${s2 || '未填'}<br>
+            <strong>第三步（验证）：</strong>${s3 || '未填'}
+        `;
+        showSubStep(3);
+    });
+
+    $('submitMatchBtn').addEventListener('click', () => {
+        const answer = $('businessAnswer').value.trim();
+        if(!answer) { alert('写点思路嘛～ 哪怕一句话也行'); return; }
+        step3Data.answer = answer;
+
+        const understanding = step3Data.understanding || "";
+        const thinking = step3Data.thinking || {};
+
+        let reportHTML = `<h3 style="margin-bottom:1rem; color:#152c3e;">📋 认知诊断报告</h3>`;
+
+        reportHTML += `<div class="eval-card">`;
+        reportHTML += `<strong>🎯 题目理解力</strong><br>`;
+        reportHTML += `<span style="font-size:0.9rem;">${understanding.slice(0, 150)}${understanding.length>150?'...':''}</span><br>`;
+        if(understanding.length > 30) reportHTML += `<span style="color:#059669;">✅ 能准确抓住题目考察点</span>`;
+        else reportHTML += `<span style="color:#d97706;">💡 试着多写一点，说明这道题在考察什么能力</span>`;
+        reportHTML += `</div>`;
+
+        reportHTML += `<div class="eval-card ${thinking.s1 && thinking.s2 ? '' : 'warning'}">`;
+        reportHTML += `<strong>🔨 结构化拆解能力</strong><br>`;
+        if(thinking.s1 && thinking.s2) reportHTML += `<span style="color:#059669;">✅ 有分步思考的意识</span>`;
+        else reportHTML += `<span style="color:#d97706;">💡 试着把问题拆成「定位→分析→验证」三步</span>`;
+        reportHTML += `</div>`;
+
+        reportHTML += `<div class="eval-card ${answer.length > 60 ? '' : 'warning'}">`;
+        reportHTML += `<strong>✍️ 回答完整度</strong><br>`;
+        reportHTML += `<span style="font-size:0.9rem;">${answer.slice(0, 120)}${answer.length>120?'...':''}</span><br>`;
+        if(answer.length < 40) reportHTML += `<span style="color:#dc2626;">⚠️ 回答偏简略，试着把三步思路连成一段话</span>`;
+        else if(answer.includes("因为") || answer.includes("数据") || answer.includes("假设") || answer.includes("分析")) reportHTML += `<span style="color:#059669;">✅ 有因果思维！回答里有业务分析的味道</span>`;
+        else reportHTML += `<span style="color:#d97706;">💡 可以多用"因为""所以""数据表明"这样的表达</span>`;
+        reportHTML += `</div>`;
+
+        reportHTML += `<div class="eval-card" style="background:#eff6ff; border-color:#93c5fd;">`;
+        reportHTML += `<strong>🚀 下一步建议</strong><br>`;
+        reportHTML += `带着你的<strong>JD拆解</strong>和<strong>STAR经历</strong>，去智能体里问它优化建议！`;
+        reportHTML += `</div>`;
+
+        $('matchReport').innerHTML = reportHTML;
+        $('matchReport').style.display = 'block';
+        stepStatus[3] = true;
+        updateStepsUI();
+        showSubStep(4);
+    });
+
+    $('backSubStep1Btn').addEventListener('click', () => showSubStep(1));
+    $('backSubStep2Btn').addEventListener('click', () => showSubStep(2));
+    $('backToStep2FromSub1').addEventListener('click', () => showStep(2));
+    $('restartSubStepBtn').addEventListener('click', () => {
+        $('questionUnderstanding').value = '';
+        $('thinkingStep1').value = '';
+        $('thinkingStep2').value = '';
+        $('thinkingStep3').value = '';
+        $('businessAnswer').value = '';
+        showSubStep(1);
+    });
+
+    // ========== 导航 ==========
+    $('step1Ind').addEventListener('click', () => showStep(1));
+    $('step2Ind').addEventListener('click', () => { if(stepStatus[1]) showStep(2); else alert('先拆JD才能梳理STAR嗷'); });
+    $('step3Ind').addEventListener('click', () => { if(stepStatus[2]) showStep(3); else alert('先完成第二步的能力故事再来对线'); });
+    $('backToStep1').addEventListener('click', () => showStep(1));
+
+    // ========== 工具包 ==========
+    $('copyAllAnswersBtn').addEventListener('click', () => {
+        const jd = $('jdInput').value || "（未填写）";
+        const breakdown = $('jdBreakdown').value || "（未填写）";
+        const story = $('skillInventory').value || "（未填写）";
+        const answer = $('businessAnswer').value || "（未提交）";
+        const understanding = $('questionUnderstanding').value || "";
+
+        const starCards = document.querySelectorAll('.star-card');
+        let starDetails = "";
+        starCards.forEach((card, idx) => {
+            const s = card.querySelector('.star-s').value.trim();
+            const t = card.querySelector('.star-t').value.trim();
+            const a = card.querySelector('.star-a').value.trim();
+            const r = card.querySelector('.star-r').value.trim();
+            if(s || t || a || r) {
+                starDetails += `\n【经历${idx + 1}】\nS(情境): ${s || "..."}\nT(任务): ${t || "..."}\nA(行动): ${a || "..."}\nR(结果): ${r || "..."}\n`;
+            }
+        });
+        if(!starDetails) starDetails = "（未填写）";
+
+        const pack = `========== 🎯 Offer捕手 · 求职准备工具包 ==========\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📋 一、目标岗位JD\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n${jd}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🔍 二、我的JD拆解（业务视角）\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n${breakdown}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n⭐ 三、我的STAR经历\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━${starDetails}\n\n汇总版：\n${story}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🎤 四、业务题闯关记录\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n【题目理解】\n${understanding || "（未提交）"}\n\n【我的回答】\n${answer}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n💡 使用建议：将以上内容粘贴给AI助手，\n说"帮我优化简历和面试回答"\n==================================================`;
+
+        navigator.clipboard.writeText(pack).then(() => {
+            alert('✅ 工具包已整理完毕并复制！🎯');
+        });
+    });
+
+    // ========== Coze模态框 ==========
+    const modal = $('cozeModal');
+    $('openCozeBtn').addEventListener('click', () => {
+        // 🔧 替换这里为你的Coze智能体链接
+        $('cozeIframe').src = "https://www.coze.cn/store/bot/YOUR_BOT_ID?panel=1";
+        modal.style.display = 'flex';
+    });
+    $('closeCozeModalBtn').addEventListener('click', () => { modal.style.display = 'none'; });
+    window.addEventListener('click', (e) => { if(e.target === modal) modal.style.display = 'none'; });
+
+    // ========== 初始化 ==========
+    showStep(1);
+    addStarCard();
+</script>
+</body>
+</html>
